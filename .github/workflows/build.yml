@@ -1,21 +1,41 @@
 name: Build Win7 Aero Taskbar
+
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-2022
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
-      - name: Build x64 Release
-        shell: pwsh
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v3
+
+      - name: Install .NET Framework 4.0 reference assemblies
+        shell: powershell
         run: |
-          msbuild .\Win7AeroTaskbar.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:TargetFrameworkVersion=v4.0 /verbosity:minimal
+          nuget install Microsoft.NETFramework.ReferenceAssemblies -Version 1.0.3 -OutputDirectory packages
+          nuget install Microsoft.NETFramework.ReferenceAssemblies.net40 -Version 1.0.3 -OutputDirectory packages
+
+          $source = "packages\Microsoft.NETFramework.ReferenceAssemblies.net40.1.0.3\build\.NETFramework\v4.0"
+          $destination = "C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.0"
+
+          New-Item -ItemType Directory -Force -Path $destination
+          Copy-Item "$source\*" -Destination $destination -Recurse -Force
+
+      - name: Build x64 Release
+        run: msbuild .\Win7AeroTaskbar.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:TargetFrameworkVersion=v4.0 /verbosity:minimal
+
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
-          name: Win7AeroTaskbar-x64
-          path: Win7AeroTaskbar\bin\Release\Win7AeroTaskbar.exe
+          name: Win7AeroTaskbar
+          path: '**/bin/Release/Win7AeroTaskbar.exe'
