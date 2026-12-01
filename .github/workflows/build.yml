@@ -31,8 +31,16 @@ jobs:
           New-Item -ItemType Directory -Force -Path $destination
           Copy-Item "$source\*" -Destination $destination -Recurse -Force
 
+      
       - name: Build x64 Release
-        run: msbuild .\Win7AeroTaskbar.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:TargetFrameworkVersion=v4.0 /verbosity:minimal
+        shell: powershell
+        run: |
+          $project = Get-ChildItem -Path . -Filter Win7AeroTaskbar.csproj -Recurse | Select-Object -First 1
+          if (-not $project) {
+            throw "Win7AeroTaskbar.csproj not found"
+          }
+          Write-Host "Found project: $($project.FullName)"
+          msbuild $project.FullName /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:TargetFrameworkVersion=v4.0 /verbosity:minimal
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
