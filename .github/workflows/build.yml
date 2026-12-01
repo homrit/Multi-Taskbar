@@ -1,1 +1,21 @@
-
+name: Build Win7 Aero Taskbar
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Build x64 Release
+        shell: pwsh
+        run: |
+          msbuild .\Win7AeroTaskbar.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:TargetFrameworkVersion=v4.0 /verbosity:minimal
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Win7AeroTaskbar-x64
+          path: Win7AeroTaskbar\bin\Release\Win7AeroTaskbar.exe
