@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using System.Windows.Forms;
+using Screen = System.Windows.Forms.Screen;
 using Rectangle = System.Drawing.Rectangle;
 
 namespace Win7AeroTaskbar
